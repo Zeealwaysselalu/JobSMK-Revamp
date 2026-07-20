@@ -1,0 +1,9 @@
+{
+  "watch": ["src", "index.ts"],
+  "ext": "ts,json",
+  "ignore": ["src/**/*.spec.ts", "node_modules"],
+  "exec": "tsx index.ts",
+  "env": {
+    "NODE_ENV": "development"
+  }
+}
