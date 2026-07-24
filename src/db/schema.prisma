@@ -6,24 +6,70 @@ datasource db {
   provider = "postgresql"
 }
 
-enum User_Role {
-  user
-  company
-  admin
-}
-
 enum Status {
   active
   inactive
 }
 
-model User {
-  id               String @id @default(cuid())
-  name             String
-  username         String @unique
-  email            String @unique
-  role             User_Role @default(user)
-  status           Status @default(active)
-  password         String
+model Role {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  name       String
+  status     Status   @default(inactive)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
+  roleAccesses Role_Accesses[] @relation("Role_Access")
+  users        User[]          @relation("User_Role")
+
+  @@map("roles")
+}
+
+model Menu {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  parent_code String?
+  path        String
+  sequence    Int
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  roleAccess Role_Accesses[] @relation("Menu_Code")
+
+  @@map("menus")
+}
+
+model Role_Accesses {
+  id         String   @id @default(cuid())
+  role_id    String
+  menu_code  String
+  index      Boolean  @default(false)
+  insert     Boolean  @default(false)
+  view       Boolean  @default(false)
+  update     Boolean  @default(false)
+  delete     Boolean  @default(false)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  menuCode Menu @relation("Menu_Code", fields: [menu_code], references: [code])
+  role     Role @relation("Role_Access", fields: [role_id], references: [id])
+
+  @@map("role_accesses")
+}
+
+model User {
+  id         String    @id @default(cuid())
+  name       String
+  username   String    @unique
+  role_id    String
+  email      String    @unique
+  password   String
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  role Role @relation("User_Role", fields: [role_id], references: [id])
+
+  @@map("users")
 }
