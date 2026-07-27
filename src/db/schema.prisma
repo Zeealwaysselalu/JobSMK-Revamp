@@ -12,12 +12,13 @@ enum Status {
 }
 
 model Role {
-  id         String   @id @default(cuid())
-  code       String   @unique
+  id         String    @id @default(cuid())
+  code       String    @unique
   name       String
-  status     Status   @default(inactive)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  status     Status    @default(inactive)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
 
   roleAccesses Role_Accesses[] @relation("Role_Access")
   users        User[]          @relation("User_Role")
