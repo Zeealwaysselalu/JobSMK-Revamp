@@ -60,15 +60,16 @@ model Role_Accesses {
 }
 
 model User {
-  id         String    @id @default(cuid())
-  name       String
-  username   String    @unique
-  role_id    String
-  email      String    @unique
-  password   String
-  created_at DateTime  @default(now())
-  updated_at DateTime  @updatedAt
-  deleted_at DateTime?
+  id                     String    @id @default(cuid())
+  name                   String
+  username               String    @unique
+  role_id                String
+  email                  String    @unique
+  password               String
+  is_need_reset_password Boolean
+  created_at             DateTime  @default(now())
+  updated_at             DateTime  @updatedAt
+  deleted_at             DateTime?
 
   role Role @relation("User_Role", fields: [role_id], references: [id])
 
