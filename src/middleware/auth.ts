@@ -11,24 +11,6 @@ import {
 } from '../helpers/auth-cookies.js'
 import prisma from '../db/client.js'
 
-const USER_ROLE_INCLUDE = [
-  {
-    role: {
-      select: {
-        id: true,
-        code: true,
-        name: true,
-        status: true,
-        role_accesses: {
-          include: {
-            menu: true
-          }
-        }
-      }
-    }
-  }
-] as const
-
 function clearAuthCookies(res: Response): void {
   for (const options of getAuthCookieClearOptions()) {
     res.clearCookie('access_token', options)
@@ -108,13 +90,21 @@ async function loadUserWithRole(userId: string) {
       username: true,
       deleted_at: true,
       role_id: true,
-      ...USER_ROLE_INCLUDE
+      role: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          status: true,
+          roleAccesses: {
+            include: {
+              menuCode: true
+            }
+          }
+        }
+      }
     }
   })
-  // db.User.findByPk(userId, {
-  //   attributes: ['id', 'name', 'username', 'status', 'deleted_at', 'role_id'],
-  //   include: USER_ROLE_INCLUDE as any
-  // })
 }
 
 function attachAuthenticatedUser(req: Request, user: any): void {
@@ -128,12 +118,12 @@ async function assertActiveUser(
   user: any,
   refreshToken?: string
 ): Promise<void> {
-  if (!user || user.status !== 'active' || user.deleted_at !== null) {
+  if (!user || user.deleted_at !== null) {
     if (refreshToken) await delCache(`refresh_token:${refreshToken}`)
     clearAuthCookies(res)
     throw {
       code: HttpStatusCode.Unauthorized,
-      message: 'User account inactive'
+      message: 'User account not found'
     }
   }
 
