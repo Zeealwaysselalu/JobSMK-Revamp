@@ -43,3 +43,27 @@ export interface ActivityLogContext {
   after_data?: any | null
   user_id?: string | null
 }
+
+export interface MenuNode {
+  id: string
+  name: string
+  code: string
+  path: string | null
+  permissions?: MenuPermissions
+  children?: MenuNode[]
+}
+
+export interface MenuPermissions {
+  index: boolean
+  view: boolean
+  insert: boolean
+  update: boolean
+  delete: boolean
+  export: boolean
+}
+
+export interface RefreshTokenData {
+  user_id: string
+  absolute_expires_at?: number | null
+  remember_me: boolean
+}
