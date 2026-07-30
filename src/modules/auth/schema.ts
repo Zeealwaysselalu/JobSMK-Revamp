@@ -1,41 +1,36 @@
 import { z } from 'zod'
 
-export const LoginSchema = z.object({
-  username: z
-    .string({
-      error: 'Username is required'
-    })
-    .min(3, 'Username must be at least 3 characters long'),
-  password: z
-    .string({
-      error: 'Password is required'
-    })
-    .min(4, 'Password must be at least 4 characters long')
+const loginSchema = z.object({
+  username: z.string().trim().min(1, 'Please fill username input type'),
+  password: z.string().min(1, 'Please fill password'),
+  remember_me: z.boolean().optional().default(false),
+  captcha_token: z.string().optional()
 })
 
-export type LoginInput = z.infer<typeof LoginSchema>
-
-export const ChangePasswordSchema = z
+const changePasswordSchema = z
   .object({
-    old_password: z
-      .string({
-        error: 'Old password is required'
-      })
-      .min(4, 'Old password must be at least 4 characters long'),
-    new_password: z
-      .string({
-        error: 'New password is required'
-      })
-      .min(8, 'New password must be at least 8 characters long'),
-    confirm_new_password: z
-      .string({
-        error: 'Password confirmation is required'
-      })
-      .min(8, 'Confirm password must be at least 8 characters long')
+    old_password: z.string().min(1, 'Old password required'),
+    new_password: z.string().min(8, 'Password must be at least 8 characters'),
+    confirm_password: z.string().min(1, 'Please confirm your new password')
   })
-  .refine((data) => data.new_password === data.confirm_new_password, {
-    error: 'Passwords do not match',
-    path: ['confirm_new_password']
+  .refine((data) => data.new_password === data.confirm_password, {
+    message: 'Passwords do not match',
+    path: ['confirm_password']
   })
 
-export type ChangePasswordInput = z.infer<typeof ChangePasswordSchema>
+const resetPasswordSchema = z
+  .object({
+    new_password: z
+      .string({ error: 'New password is required' })
+      .min(8, 'Password must be at least 8 characters')
+      .max(20, 'Password must be at most 20 characters'),
+    confirm_password: z
+      .string({ error: 'Confirm password is required' })
+      .min(1, 'Please confirm your new password')
+  })
+  .refine((data) => data.new_password === data.confirm_password, {
+    message: 'Passwords do not match',
+    path: ['confirm_password']
+  })
+
+export { loginSchema, changePasswordSchema, resetPasswordSchema }

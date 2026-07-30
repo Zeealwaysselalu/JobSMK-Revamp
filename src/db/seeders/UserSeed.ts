@@ -20,7 +20,8 @@ async function userSeeder() {
       username: 'admin',
       password: defaultPassword,
       email: 'ajanajnaj@gmail.com',
-      role_id: role.id
+      role_id: role.id, 
+      is_need_reset_password: false
     }
   })
 

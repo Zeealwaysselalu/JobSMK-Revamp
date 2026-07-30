@@ -1,12 +1,12 @@
 import { Router } from 'express'
-import { login, logout, changePassword, getMe } from './controller.js'
+import Controller from './controller.js'
 import { authentication } from '../../middleware/auth.js'
 
 const router = Router()
 
-router.post('/login', login)
-router.post('/logout', authentication, logout)
-router.post('/change-password', authentication, changePassword)
-router.get('/me', authentication, getMe)
+router.post('/login', Controller.login)
+router.post('/logout', authentication, Controller.logout)
+router.post('/change-password', authentication, Controller.changePassword)
+router.get('/me', authentication, Controller.getMe)
 
 export default router
